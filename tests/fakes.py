@@ -1,9 +1,11 @@
 """Doublures de test partagées."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 from osint.config import Mode
 from osint.llm.gemini import GeminiClient, GenRequest, GenResult
+from osint.models import EventType, GeoPoint, IncidentReport, SourceRef
 from osint.ratelimit import RateLimiter
 from osint.replay import ReplayStore
 
@@ -51,4 +53,25 @@ def make_gemini(backend, root: Path, mode: Mode = Mode.LIVE, embed_dim: int = 4)
         embed_dim=embed_dim,
         limiter=RateLimiter(rpm=1_000_000),
         sleep=no_sleep,
+    )
+
+
+def sample_report(incident_id: str = "abc") -> IncidentReport:
+    now = datetime(2026, 10, 24, 9, 0, tzinfo=UTC)
+    return IncidentReport(
+        incident_id=incident_id,
+        event_type=EventType.INONDATION,
+        severity=3,
+        confidence=0.8,
+        title="Inondations à Tétouan",
+        summary_fr="De fortes pluies ont inondé plusieurs quartiers.",
+        justification="Dégâts importants signalés.",
+        location_name="Tétouan",
+        country="Maroc",
+        location=GeoPoint(lat=35.57, lon=-5.37, display_name="Tétouan"),
+        geo_status="resolved",
+        sources=[SourceRef(url="https://example.org/inondations-tetouan", source_type="rss")],
+        first_seen=now,
+        last_updated=now,
+        run_id="r1",
     )
