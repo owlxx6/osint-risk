@@ -3,9 +3,19 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from osint.config import Mode
+from osint.config import Mode, Settings
+from osint.http import Fetcher
 from osint.llm.gemini import GeminiClient, GenRequest, GenResult
-from osint.models import EventType, GeoPoint, IncidentReport, SourceRef
+from osint.mcp_server.server import ServerDeps
+from osint.mcp_server.tools.geocode import Geocoder
+from osint.models import (
+    EventType,
+    GeoPoint,
+    IncidentReport,
+    IndexResult,
+    SearchResults,
+    SourceRef,
+)
 from osint.ratelimit import RateLimiter
 from osint.replay import ReplayStore
 
@@ -74,4 +84,30 @@ def sample_report(incident_id: str = "abc") -> IncidentReport:
         first_seen=now,
         last_updated=now,
         run_id="r1",
+    )
+
+
+class FakeReports:
+    """Remplace ReportStore : pas d'Elasticsearch dans les tests du serveur."""
+
+    def __init__(self) -> None:
+        self.indexed: list[IncidentReport] = []
+
+    async def index_report(self, report: IncidentReport) -> IndexResult:
+        self.indexed.append(report)
+        return IndexResult(incident_id=report.incident_id, created=True)
+
+    async def search_reports(
+        self, text, lat=None, lon=None, radius_km=100.0, days=30, k=5
+    ) -> SearchResults:
+        return SearchResults(hits=[])
+
+
+def make_server_deps(root: Path) -> ServerDeps:
+    fetcher = Fetcher(ReplayStore(root, Mode.LIVE), "test-agent")
+    return ServerDeps(
+        settings=Settings(_env_file=None),
+        fetcher=fetcher,
+        geocoder=Geocoder(fetcher, limiter=None),
+        reports=FakeReports(),
     )
