@@ -3,7 +3,7 @@ from fakes import FakeBackend, OfflineBackend, make_gemini
 from pydantic import BaseModel
 
 from osint.config import Mode
-from osint.llm.gemini import RETRY_HINT, GenResult, LLMError, TransientError
+from osint.llm.gemini import FINAL_HINT, RETRY_HINT, GenResult, LLMError, ToolSpec, TransientError
 
 
 class Verdict(BaseModel):
@@ -65,3 +65,70 @@ async def test_image_key_uses_source_url(tmp_path) -> None:
     await recorder.generate_json("sys", parts("AAAA"), Verdict)
     player = make_gemini(OfflineBackend(), tmp_path, Mode.REPLAY)
     assert (await player.generate_json("sys", parts("BBBB"), Verdict)).label == "ok"
+
+
+SPEC = [ToolSpec(name="lookup", description="d", parameters={"type": "object", "properties": {}})]
+
+
+async def test_run_with_tools_executes_call_then_decides(tmp_path) -> None:
+    backend = FakeBackend(
+        [
+            GenResult(function_calls=[{"name": "lookup", "args": {"q": "x"}}]),
+            GenResult(text="je sais"),
+            VALID,
+        ]
+    )
+    seen = []
+
+    async def call_tool(name: str, args: dict) -> dict:
+        seen.append((name, args))
+        return {"found": 1}
+
+    client = make_gemini(backend, tmp_path)
+    verdict, used = await client.run_with_tools("sys", [{"text": "h"}], SPEC, call_tool, Verdict)
+    assert verdict.score == 3
+    assert used == 1
+    assert seen == [("lookup", {"q": "x"})]
+    assert backend.requests[1].turns[-1].parts == [
+        {"function_response": {"name": "lookup", "response": {"found": 1}}}
+    ]
+    final = backend.requests[2]
+    assert final.tools == []
+    assert final.response_schema is Verdict
+    assert final.turns[-1].parts[-1] == {"text": FINAL_HINT}
+
+
+async def test_run_with_tools_caps_tool_calls(tmp_path) -> None:
+    loop_call = GenResult(function_calls=[{"name": "lookup", "args": {}}])
+    backend = FakeBackend([loop_call, loop_call, loop_call, VALID])
+
+    async def call_tool(name: str, args: dict) -> dict:
+        return {}
+
+    client = make_gemini(backend, tmp_path)
+    _, used = await client.run_with_tools(
+        "sys", [{"text": "h"}], SPEC, call_tool, Verdict, max_tool_calls=3
+    )
+    assert used == 3
+    assert len(backend.requests) == 4
+
+
+async def test_tool_failure_is_reported_to_model(tmp_path) -> None:
+    backend = FakeBackend(
+        [GenResult(function_calls=[{"name": "lookup", "args": {}}]), GenResult(text=""), VALID]
+    )
+
+    async def call_tool(name: str, args: dict) -> dict:
+        raise RuntimeError("ES down")
+
+    await make_gemini(backend, tmp_path).run_with_tools(
+        "sys", [{"text": "h"}], SPEC, call_tool, Verdict
+    )
+    response = backend.requests[1].turns[-1].parts[0]["function_response"]["response"]
+    assert response == {"error": "ES down"}
+
+
+async def test_embed_record_then_replay(tmp_path) -> None:
+    recorded = await make_gemini(FakeBackend(), tmp_path, Mode.RECORD).embed("séisme")
+    replayed = await make_gemini(OfflineBackend(), tmp_path, Mode.REPLAY).embed("séisme")
+    assert recorded == replayed == [0.01, 0.02, 0.03, 0.04]

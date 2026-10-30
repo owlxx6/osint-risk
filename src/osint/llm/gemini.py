@@ -28,6 +28,11 @@ RETRY_HINT = (
     "Réponds uniquement avec un JSON conforme au schéma."
 )
 
+# Dernier tour de la boucle d'outils : on demande la décision structurée.
+FINAL_HINT = (
+    "Tu as assez d'informations. Donne maintenant ta décision finale au format JSON demandé."
+)
+
 
 @dataclass
 class Turn:
@@ -122,6 +127,54 @@ class GeminiClient:
         self, system: str, parts: list[Part], schema: type[T]
     ) -> T:
         return await self._structured(system, [Turn("user", list(parts))], schema)
+
+    async def run_with_tools[T: BaseModel](
+        self,
+        system: str,
+        parts: list[Part],
+        tools: list[ToolSpec],
+        call_tool: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
+        schema: type[T],
+        max_tool_calls: int = 3,
+    ) -> tuple[T, int]:
+        """Boucle d'appels de fonctions bornée, puis décision structurée.
+
+        Phase 1 : le modèle choisit ses appels d'outils, `max_tool_calls` au plus.
+        Phase 2 : un dernier appel sans outils, avec schéma de sortie, produit la décision.
+        Renvoie la décision et le nombre d'outils réellement appelés.
+        """
+        turns = [Turn("user", list(parts))]
+        used = 0
+        while used < max_tool_calls:
+            result = await self._generate(GenRequest(self.model, system, turns, tools=tools))
+            calls = result.function_calls[: max_tool_calls - used]
+            if not calls:
+                break
+            responses: list[Part] = []
+            for call in calls:
+                used += 1
+                try:
+                    output = await call_tool(call["name"], call.get("args") or {})
+                except Exception as exc:  # l'échec d'un outil est une information pour le modèle
+                    output = {"error": str(exc)}
+                responses.append({"function_response": {"name": call["name"], "response": output}})
+            # Le tour « model » renvoie les appels tels quels, signatures de pensée comprises :
+            # Gemini 3 refuse un historique d'appels d'outils sans elles.
+            model_turn = Turn("model", [{"function_call": c} for c in calls])
+            turns = [*turns, model_turn, Turn("user", responses)]
+        last = turns[-1]
+        turns = [*turns[:-1], Turn("user", [*last.parts, {"text": FINAL_HINT}])]
+        return await self._structured(system, turns, schema), used
+
+    async def embed(self, text: str) -> list[float]:
+        payload = {"model": self.embed_model, "dim": self.embed_dim, "text": text}
+
+        async def call() -> list[float]:
+            return await self._with_retry(
+                lambda: self.backend.embed(self.embed_model, text, self.embed_dim)
+            )
+
+        return await self.store.through("embed", payload, call)
 
     async def _structured[T: BaseModel](self, system: str, turns: list[Turn], schema: type[T]) -> T:
         request = GenRequest(self.model, system, turns, response_schema=schema)
