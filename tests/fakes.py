@@ -2,10 +2,11 @@
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from osint.config import Mode, Settings
 from osint.http import Fetcher
-from osint.llm.gemini import GeminiClient, GenRequest, GenResult
+from osint.llm.gemini import GeminiClient, GenRequest, GenResult, ToolSpec
 from osint.mcp_server.server import ServerDeps
 from osint.mcp_server.tools.geocode import Geocoder
 from osint.models import (
@@ -111,3 +112,56 @@ def make_server_deps(root: Path) -> ServerDeps:
         geocoder=Geocoder(fetcher, limiter=None),
         reports=FakeReports(),
     )
+
+
+class FakeTools:
+    """Remplace ToolClient. Réponse par outil : dict, exception, ou fonction des arguments."""
+
+    def __init__(self, responses: dict[str, Any]) -> None:
+        self.responses = responses
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.spec_requests: list[list[str]] = []
+
+    async def call(self, name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
+        args = args or {}
+        self.calls.append((name, args))
+        response = self.responses[name]
+        if callable(response):
+            response = response(args)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    async def tool_specs(self, names: list[str]) -> list[ToolSpec]:
+        self.spec_requests.append(names)
+        return [
+            ToolSpec(name=n, description=n, parameters={"type": "object", "properties": {}})
+            for n in names
+        ]
+
+
+class FakeGemini:
+    """Remplace GeminiClient dans les tests d'agents : réponses en file."""
+
+    def __init__(self, json_results: list | None = None, tool_results: list | None = None) -> None:
+        self.json_results = list(json_results or [])
+        self.tool_results = list(tool_results or [])
+        self.json_requests: list[tuple[str, list]] = []
+        self.tool_requests: list[tuple[str, list, list]] = []
+        self.calls = 0
+
+    async def generate_json(self, system, parts, schema):
+        self.json_requests.append((system, parts))
+        self.calls += 1
+        result = self.json_results.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    async def run_with_tools(self, system, parts, tools, call_tool, schema, max_tool_calls=3):
+        self.tool_requests.append((system, parts, tools))
+        self.calls += 1
+        result = self.tool_results.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
