@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Test</title>
+    <link>https://example.org</link>
+    <description>Flux de test</description>
+    <item>
+      <title>Inondations à Tétouan : plusieurs quartiers sous les eaux</title>
+      <link>https://example.org/inondations-tetouan</link>
+      <pubDate>Sat, 24 Oct 2026 08:30:00 +0000</pubDate>
+      <description><![CDATA[<p>De fortes pluies ont provoqué des inondations &amp; des coupures de routes.</p>]]></description>
+      <media:content url="https://example.org/img/tetouan.jpg" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Match amical : victoire des Lions de l'Atlas</title>
+      <link>https://example.org/match</link>
+      <pubDate>Sat, 24 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Une nouvelle recrue brille.</description>
+    </item>
+    <item>
+      <title>Sans lien</title>
+      <description>Pas de lien</description>
+    </item>
+  </channel>
+</rss>
