@@ -1,0 +1,14 @@
+# Secrets locaux, jamais publiés
+.env
+
+# Enregistrements de rejeu : publication décidée au sous-projet 6
+# (droits sur les textes et images de presse à vérifier avant de les rendre publics)
+data/replay/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
