@@ -58,13 +58,20 @@ def parse_usgs(data: dict[str, Any], bbox: BBox) -> list[RawItem]:
     return items
 
 
+def _is_current(props: dict[str, Any]) -> bool:
+    # GDACS marque lui-même les événements en cours. Pas d'horloge ici : le rejeu reste stable.
+    return str(props.get("iscurrent")).lower() == "true"
+
+
 def parse_gdacs(data: dict[str, Any], bbox: BBox) -> list[RawItem]:
     items: list[RawItem] = []
     for feature in data.get("features", []):
         props = feature.get("properties", {})
         event_type = GDACS_TYPES.get(props.get("eventtype"))
         point = _point(feature)
-        if event_type is None or point is None or not in_bbox(*point, bbox):
+        if event_type is None or point is None or not _is_current(props):
+            continue
+        if not in_bbox(*point, bbox):
             continue
         lon, lat = point
         from_date = props.get("fromdate")

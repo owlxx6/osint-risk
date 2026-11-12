@@ -44,6 +44,7 @@ GDACS = {
                 "htmldescription": "Green flood alert in Morocco",
                 "url": {"report": "https://www.gdacs.org/report.aspx?eventid=1"},
                 "fromdate": "2026-10-20T00:00:00",
+                "iscurrent": "true",
                 "country": "Morocco",
             },
         },
@@ -54,6 +55,7 @@ GDACS = {
                 "name": "Tropical Cyclone CHAMPI-26",
                 "url": {"report": "https://www.gdacs.org/report.aspx?eventid=2"},
                 "fromdate": "2026-10-14T12:00:00",
+                "iscurrent": "true",
                 "country": "Philippines",
             },
         },
@@ -64,6 +66,19 @@ GDACS = {
                 "name": "Unknown",
                 "url": {"report": "https://www.gdacs.org/report.aspx?eventid=3"},
                 "fromdate": "2026-10-20T00:00:00",
+                "iscurrent": "true",
+            },
+        },
+        {
+            "geometry": {"type": "Point", "coordinates": [9.5, 36.8]},
+            "properties": {
+                "eventtype": "WF",
+                "name": "Forest fires in Tunisia",
+                "url": {"report": "https://www.gdacs.org/report.aspx?eventid=4"},
+                "fromdate": "2026-07-21T00:00:00",
+                "todate": "2026-07-29T00:00:00",
+                "iscurrent": "false",
+                "country": "Tunisia",
             },
         },
     ]
@@ -88,6 +103,12 @@ def test_parse_gdacs_maps_types_and_filters_region() -> None:
     assert flood.hint_event_type is EventType.INONDATION
     assert flood.place == "Morocco"
     assert flood.published is not None and flood.published.year == 2026
+
+
+def test_parse_gdacs_drops_finished_alerts() -> None:
+    # L'incendie de Tunisie est dans la région mais terminé (iscurrent=false) : écarté.
+    items = parse_gdacs(GDACS, BBOX)
+    assert [item.url for item in items] == ["https://www.gdacs.org/report.aspx?eventid=1"]
 
 
 @respx.mock
