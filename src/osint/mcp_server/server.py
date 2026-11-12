@@ -14,12 +14,15 @@ from osint.log import setup_logging
 from osint.mcp_server.tools import feeds, hazards, images
 from osint.mcp_server.tools.geocode import Geocoder
 from osint.mcp_server.tools.reports import ReportStore
+from osint.mcp_server.tools.runs import RunStore
 from osint.models import (
     GeocodeResult,
     ImageData,
     IncidentReport,
     IndexResult,
+    PipelineRun,
     RawItems,
+    RunResult,
     SearchResults,
 )
 from osint.ratelimit import RateLimiter
@@ -34,6 +37,7 @@ class ServerDeps:
     fetcher: Fetcher
     geocoder: Geocoder
     reports: ReportStore
+    runs: RunStore
 
 
 def build_server(deps: ServerDeps) -> MCPServer:
@@ -88,6 +92,11 @@ def build_server(deps: ServerDeps) -> MCPServer:
         """Crée ou met à jour un rapport d'incident."""
         return await deps.reports.index_report(report)
 
+    @server.tool()
+    async def record_run(run: PipelineRun) -> RunResult:
+        """Enregistre le bilan d'une exécution du pipeline : volumes, échecs, appels Gemini, durée."""
+        return await deps.runs.record_run(run)
+
     return server
 
 
@@ -101,9 +110,12 @@ async def serve(settings: Settings) -> None:
     try:
         reports = ReportStore(es, settings.es_index, build_gemini(settings, store), store)
         await reports.ensure_index()  # Elasticsearch injoignable : arrêt immédiat
+        runs = RunStore(es, settings.es_runs_index)
+        await runs.ensure_index()
         # Nominatim : 1 requête par seconde. Inutile en replay, aucun appel réseau n'est fait.
         limiter = None if settings.osint_mode is Mode.REPLAY else RateLimiter(rpm=60)
-        server = build_server(ServerDeps(settings, fetcher, Geocoder(fetcher, limiter), reports))
+        deps = ServerDeps(settings, fetcher, Geocoder(fetcher, limiter), reports, runs)
+        server = build_server(deps)
         log.info(
             "mcp_server_started",
             extra={"fields": {"mode": settings.osint_mode.value, "port": settings.mcp_port}},

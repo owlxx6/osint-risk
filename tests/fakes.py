@@ -14,6 +14,8 @@ from osint.models import (
     GeoPoint,
     IncidentReport,
     IndexResult,
+    PipelineRun,
+    RunResult,
     SearchResults,
     SourceRef,
 )
@@ -104,6 +106,17 @@ class FakeReports:
         return SearchResults(hits=[])
 
 
+class FakeRuns:
+    """Remplace RunStore : garde les bilans reçus."""
+
+    def __init__(self) -> None:
+        self.recorded: list[PipelineRun] = []
+
+    async def record_run(self, run: PipelineRun) -> RunResult:
+        self.recorded.append(run)
+        return RunResult(run_id=run.run_id)
+
+
 def make_server_deps(root: Path) -> ServerDeps:
     fetcher = Fetcher(ReplayStore(root, Mode.LIVE), "test-agent")
     return ServerDeps(
@@ -111,6 +124,7 @@ def make_server_deps(root: Path) -> ServerDeps:
         fetcher=fetcher,
         geocoder=Geocoder(fetcher, limiter=None),
         reports=FakeReports(),
+        runs=FakeRuns(),
     )
 
 

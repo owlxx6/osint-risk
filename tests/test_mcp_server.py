@@ -16,6 +16,7 @@ EXPECTED_TOOLS = {
     "geocode",
     "search_reports",
     "index_report",
+    "record_run",
 }
 
 
@@ -42,6 +43,24 @@ async def test_index_report_accepts_report_dict(tmp_path) -> None:
         )
     assert result.structured_content == {"incident_id": "abc", "created": True, "merged": False}
     assert deps.reports.indexed[0].title == "Inondations à Tétouan"
+
+
+async def test_record_run_accepts_run_dict(tmp_path) -> None:
+    deps = make_server_deps(tmp_path)
+    run = {
+        "run_id": "r1",
+        "mode": "replay",
+        "status": "partial",
+        "started_at": "2026-11-12T10:00:00Z",
+        "duration_s": 1.2,
+        "merged": 1,
+        "errors": 1,
+        "error_messages": ["geocode https://a/1: timeout"],
+    }
+    async with Client(build_server(deps)) as client:
+        result = await client.call_tool("record_run", {"run": run})
+    assert result.structured_content == {"run_id": "r1"}
+    assert deps.runs.recorded[0].status == "partial"
 
 
 @respx.mock

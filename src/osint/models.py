@@ -123,3 +123,29 @@ class IndexResult(BaseModel):
     incident_id: str
     created: bool
     merged: bool = False  # vrai si une nouvelle source a rejoint un incident existant
+
+
+RunMode = Literal["live", "record", "replay"]
+RunStatus = Literal["ok", "partial", "failed"]
+
+
+class PipelineRun(BaseModel):
+    """Bilan d'une exécution du pipeline : une ligne de l'index pipeline_runs."""
+
+    run_id: str
+    mode: RunMode
+    status: RunStatus  # ok, partial (des éléments en échec) ou failed (le graphe a planté)
+    started_at: datetime
+    duration_s: float
+    collected: int = 0
+    relevant: int = 0
+    assessed: int = 0
+    indexed: int = 0
+    merged: int = 0
+    errors: int = 0
+    gemini_calls: int = 0
+    error_messages: list[str] = Field(default_factory=list)
+
+
+class RunResult(BaseModel):
+    run_id: str

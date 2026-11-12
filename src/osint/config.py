@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     es_user: str = "elastic"
     es_password: SecretStr = SecretStr("")
     es_index: str = "incidents"
+    es_runs_index: str = "pipeline_runs"
 
     mcp_url: str = "http://localhost:8000/mcp"
     mcp_host: str = "127.0.0.1"
