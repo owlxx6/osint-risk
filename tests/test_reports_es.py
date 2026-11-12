@@ -9,7 +9,7 @@ from fakes import sample_report
 
 from osint.config import Mode, Settings
 from osint.mcp_server.tools.reports import ReportStore
-from osint.models import GeoPoint
+from osint.models import GeoPoint, SourceRef
 from osint.replay import ReplayStore
 
 pytestmark = pytest.mark.integration
@@ -62,3 +62,23 @@ async def test_geo_filter_keeps_only_nearby(store) -> None:
         "inondation", lat=35.57, lon=-5.37, radius_km=50, days=3650
     )
     assert [hit.incident_id for hit in results.hits] == ["b"]
+
+
+async def test_index_report_merges_into_existing_incident(store) -> None:
+    first = report_at("a", "Inondations à Tétouan", 35.57, -5.37)
+    second = first.model_copy(
+        update={
+            "confidence": 0.95,
+            "title": "Crue majeure à Tétouan",
+            "sources": [SourceRef(url="https://gdacs/1", source_type="gdacs")],
+        }
+    )
+    created = await store.index_report(first)
+    merged = await store.index_report(second)
+    repeated = await store.index_report(second)
+    document = (await store.es.get(index=store.index, id="a"))["_source"]
+    assert (created.created, created.merged) == (True, False)
+    assert (merged.created, merged.merged) == (False, True)
+    assert (repeated.created, repeated.merged) == (False, False)
+    assert document["source_count"] == 2
+    assert document["title"] == "Crue majeure à Tétouan"

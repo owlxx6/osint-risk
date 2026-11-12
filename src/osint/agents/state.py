@@ -32,4 +32,5 @@ class PipelineState(TypedDict, total=False):
     fused: list[FusedItem]
     assessed: list[AssessedItem]
     indexed: list[str]
+    merged: list[str]
     errors: Annotated[list[str], operator.add]  # chaque agent ajoute ses erreurs

@@ -48,6 +48,13 @@ class Settings(BaseSettings):
     replay_dir: Path = Path("data/replay")
     max_items_per_run: int = 20
 
+    # Fusion d'incidents : même événement = même type, à moins de merge_radius_km, dans les
+    # merge_window_days derniers jours, et un score de similarité d'au moins merge_min_score
+    # (score Elasticsearch : cosinus ramené entre 0 et 1). Seuil à calibrer sur de vrais embeddings.
+    merge_radius_km: float = 50.0
+    merge_window_days: int = 2
+    merge_min_score: float = 0.9
+
     @property
     def feed_urls(self) -> list[str]:
         return [url.strip() for url in self.feeds.split(",") if url.strip()]

@@ -40,7 +40,7 @@ async def test_index_report_accepts_report_dict(tmp_path) -> None:
         result = await client.call_tool(
             "index_report", {"report": sample_report().model_dump(mode="json")}
         )
-    assert result.structured_content == {"incident_id": "abc", "created": True}
+    assert result.structured_content == {"incident_id": "abc", "created": True, "merged": False}
     assert deps.reports.indexed[0].title == "Inondations à Tétouan"
 
 

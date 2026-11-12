@@ -1,11 +1,11 @@
-"""Agent Indexeur : localise l'incident, puis l'écrit dans Elasticsearch via le serveur MCP."""
+"""Agent Indexeur : localise l'incident, le rapproche d'un incident connu, puis l'écrit via MCP."""
 
 from datetime import UTC, datetime
 from typing import Any
 
 from osint.agents.deps import Deps
 from osint.agents.state import AssessedItem, PipelineState, url_key
-from osint.models import GeocodeResult, GeoPoint, IncidentReport, SourceRef
+from osint.models import GeocodeResult, GeoPoint, IncidentReport, SearchResults, SourceRef
 
 
 async def locate(assessed: AssessedItem, deps: Deps) -> GeoPoint | None:
@@ -49,8 +49,36 @@ def build_report(
     )
 
 
+async def find_match(report: IncidentReport, deps: Deps) -> str | None:
+    """Identifiant d'un incident connu qui décrit le même événement, s'il y en a un.
+
+    Même type, à moins de merge_radius_km, dans la fenêtre merge_window_days, et un texte assez
+    proche (score de similarité). Sans position, la distance est invérifiable : pas de fusion.
+    """
+    if report.location is None:
+        return None
+    settings = deps.settings
+    found = await deps.tools.call(
+        "search_reports",
+        {
+            "text": f"{report.title}\n{report.summary_fr}",
+            "lat": report.location.lat,
+            "lon": report.location.lon,
+            "radius_km": settings.merge_radius_km,
+            "days": settings.merge_window_days,
+        },
+    )
+    candidates = [
+        hit
+        for hit in SearchResults.model_validate(found).hits
+        if hit.event_type is report.event_type and hit.score >= settings.merge_min_score
+    ]
+    return max(candidates, key=lambda hit: hit.score).incident_id if candidates else None
+
+
 async def index(state: PipelineState, deps: Deps) -> dict[str, Any]:
     indexed: list[str] = []
+    merged: list[str] = []
     errors: list[str] = []
     now = datetime.now(UTC)
     for assessed in state.get("assessed", []):
@@ -61,6 +89,13 @@ async def index(state: PipelineState, deps: Deps) -> dict[str, Any]:
             location = None
         try:
             report = build_report(assessed, location, state["run_id"], now)
+            try:
+                match = await find_match(report, deps)
+            except Exception as exc:  # recherche en panne : l'incident est créé seul
+                errors.append(f"search {assessed.item.url}: {exc}")
+                match = None
+            if match:
+                report = report.model_copy(update={"incident_id": match})
             result = await deps.tools.call(
                 "index_report", {"report": report.model_dump(mode="json")}
             )
@@ -68,4 +103,6 @@ async def index(state: PipelineState, deps: Deps) -> dict[str, Any]:
             errors.append(f"index {assessed.item.url}: {exc}")
             continue
         indexed.append(result["incident_id"])
-    return {"indexed": indexed, "errors": errors}
+        if result.get("merged"):
+            merged.append(result["incident_id"])
+    return {"indexed": indexed, "merged": merged, "errors": errors}

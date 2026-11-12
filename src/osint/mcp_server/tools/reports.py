@@ -3,9 +3,10 @@
 L'embedding est calculé ici, côté serveur : les agents envoient du texte, jamais des vecteurs.
 """
 
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from elasticsearch import AsyncElasticsearch
+from elasticsearch import AsyncElasticsearch, NotFoundError
 
 from osint.models import IncidentReport, IndexResult, SearchHit, SearchResults
 from osint.replay import ReplayStore
@@ -39,6 +40,7 @@ def index_mapping(dim: int) -> dict[str, Any]:
                 "index": True,
                 "similarity": "cosine",
             },
+            "source_count": {"type": "integer"},
             "sources": {
                 "type": "nested",
                 "properties": {
@@ -62,7 +64,35 @@ def to_document(report: IncidentReport, embedding: list[float]) -> dict[str, Any
     else:
         document["location"] = {"lat": report.location.lat, "lon": report.location.lon}
     document["embedding"] = embedding
+    document["source_count"] = len(report.sources)
     return document
+
+
+def _utc(moment: datetime) -> datetime:
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+def merge_reports(existing: IncidentReport, new: IncidentReport) -> IncidentReport:
+    """Ajoute à `existing` les sources de `new`.
+
+    L'évaluation la plus sûre l'emporte : confiance la plus haute, et à égalité celle déjà en
+    place. La position de l'autre rapport sert de repli si l'évaluation retenue n'en a pas.
+    """
+    winner, other = (new, existing) if new.confidence > existing.confidence else (existing, new)
+    known = {source.url for source in existing.sources}
+    sources = existing.sources + [source for source in new.sources if source.url not in known]
+    located = winner if winner.location is not None else other
+    return winner.model_copy(
+        update={
+            "incident_id": existing.incident_id,
+            "location": located.location,
+            "geo_status": located.geo_status,
+            "sources": sources,
+            "first_seen": min(_utc(existing.first_seen), _utc(new.first_seen)),
+            "last_updated": max(_utc(existing.last_updated), _utc(new.last_updated)),
+            "run_id": new.run_id,
+        }
+    )
 
 
 def knn_query(
@@ -74,7 +104,7 @@ def knn_query(
     days: int,
     k: int,
 ) -> dict[str, Any]:
-    filters: list[dict[str, Any]] = [{"range": {"first_seen": {"gte": f"now-{days}d/d"}}}]
+    filters: list[dict[str, Any]] = [{"range": {"first_seen": {"gte": f"now-{days}d"}}}]
     if lat is not None and lon is not None:
         filters.append(
             {"geo_distance": {"distance": f"{radius_km}km", "location": {"lat": lat, "lon": lon}}}
@@ -103,15 +133,30 @@ class ReportStore:
                 index=self.index, mappings=index_mapping(self.embedder.embed_dim)
             )
 
+    async def _existing(self, incident_id: str) -> IncidentReport | None:
+        try:
+            response = await self.es.get(index=self.index, id=incident_id)
+        except NotFoundError:
+            return None
+        return IncidentReport.model_validate(response["_source"])
+
     async def index_report(self, report: IncidentReport) -> IndexResult:
-        embedding = await self.embedder.embed(f"{report.title}\n{report.summary_fr}")
+        """Crée l'incident, ou ajoute les sources du rapport à l'incident qui existe déjà."""
+        existing = await self._existing(report.incident_id)
+        stored = merge_reports(existing, report) if existing else report
+        embedding = await self.embedder.embed(f"{stored.title}\n{stored.summary_fr}")
         response = await self.es.index(
             index=self.index,
-            id=report.incident_id,
-            document=to_document(report, embedding),
+            id=stored.incident_id,
+            document=to_document(stored, embedding),
             refresh="wait_for",
         )
-        return IndexResult(incident_id=report.incident_id, created=response["result"] == "created")
+        added = len(stored.sources) - len(existing.sources) if existing else 0
+        return IndexResult(
+            incident_id=stored.incident_id,
+            created=response["result"] == "created",
+            merged=added > 0,
+        )
 
     async def search_reports(
         self,

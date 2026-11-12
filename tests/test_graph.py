@@ -44,9 +44,11 @@ async def test_graph_runs_end_to_end_with_fakes() -> None:
             "fetch_quakes": {"items": [QUAKE]},
             "fetch_alerts": {"items": []},
             "geocode": {"found": True, "point": {"lat": 35.57, "lon": -5.37}},
+            "search_reports": {"hits": []},
             "index_report": lambda args: {
                 "incident_id": args["report"]["incident_id"],
                 "created": True,
+                "merged": False,
             },
         }
     )
@@ -59,4 +61,5 @@ async def test_graph_runs_end_to_end_with_fakes() -> None:
     state = await graph.ainvoke({"run_id": "r1", "errors": []})
     assert len(state["raw_items"]) == 2
     assert len(state["indexed"]) == 2
+    assert state["merged"] == []
     assert state["errors"] == []

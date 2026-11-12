@@ -122,3 +122,4 @@ class SearchResults(BaseModel):
 class IndexResult(BaseModel):
     incident_id: str
     created: bool
+    merged: bool = False  # vrai si une nouvelle source a rejoint un incident existant
