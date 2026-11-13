@@ -1,0 +1,7 @@
+# Contexte de construction en liste blanche : seul ce qui sert à l'image est envoyé à Docker.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!src/
+**/__pycache__/

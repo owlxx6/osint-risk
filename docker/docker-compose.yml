@@ -1,0 +1,82 @@
+# Pile complète en local : Elasticsearch, Kibana, serveur MCP, graphe d'agents.
+# Depuis la racine :
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d --wait    # ES, Kibana, MCP, dashboards
+#   docker compose --env-file .env -f docker/docker-compose.yml run --rm agents  # une exécution du pipeline
+# Sans clé Gemini, laisser OSINT_MODE=replay : les enregistrements de data/replay/ sont rejoués.
+include:
+  - docker-compose.dev.yml
+
+x-osint-env: &osint-env
+  OSINT_MODE: ${OSINT_MODE:-replay}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  GEMINI_EMBED_MODEL: ${GEMINI_EMBED_MODEL:-gemini-embedding-001}
+  EMBED_DIM: ${EMBED_DIM:-768}
+  GEMINI_RPM: ${GEMINI_RPM:-10}
+  ES_URL: http://elasticsearch:9200
+  ES_USER: ${ES_USER:-elastic}
+  ES_PASSWORD: ${ES_PASSWORD:?ES_PASSWORD manquant dans .env}
+  ES_INDEX: ${ES_INDEX:-incidents}
+  ES_RUNS_INDEX: ${ES_RUNS_INDEX:-pipeline_runs}
+
+x-osint-build: &osint-build
+  context: ..
+  dockerfile: docker/Dockerfile
+
+services:
+  mcp:
+    build: *osint-build
+    image: osint-risk:local
+    command: ["osint-mcp"]
+    environment:
+      <<: *osint-env
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../data/replay:/app/data/replay
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      # Un service ponctuel sans dépendant fait échouer `up --wait` s'il termine avant d'être
+      # inspecté. Rattaché ici, l'import des dashboards fait partie de la pile « prête ».
+      kibana-dashboards:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=2).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Une exécution du pipeline, à la demande : `docker compose ... run --rm agents`.
+  agents:
+    build: *osint-build
+    image: osint-risk:local
+    command: ["osint-run"]
+    profiles: ["run"]
+    environment:
+      <<: *osint-env
+      MCP_URL: http://mcp:8000/mcp
+    volumes:
+      - ../data/replay:/app/data/replay
+    depends_on:
+      mcp:
+        condition: service_healthy
+    restart: "no"
+
+  # Importe les vues de données et les deux tableaux de bord, puis s'arrête.
+  kibana-dashboards:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    depends_on:
+      kibana:
+        condition: service_healthy
+    environment:
+      KIBANA_URL: http://kibana:5601
+      ES_USER: ${ES_USER:-elastic}
+      ES_PASSWORD: ${ES_PASSWORD:?ES_PASSWORD manquant dans .env}
+    volumes:
+      - ../scripts/kibana_import.sh:/work/scripts/kibana_import.sh:ro
+      - ../kibana/dashboards.ndjson:/work/kibana/dashboards.ndjson:ro
+    entrypoint: ["sh", "/work/scripts/kibana_import.sh", "/work/kibana/dashboards.ndjson"]
+    restart: "no"
