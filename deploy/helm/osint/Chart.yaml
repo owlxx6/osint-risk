@@ -1,0 +1,6 @@
+apiVersion: v2
+name: osint
+description: Plateforme multi-agents OSINT d'analyse des risques naturels — pile complète pour un cluster local
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

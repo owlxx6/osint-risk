@@ -1,0 +1,16 @@
+# Configuration gitleaks : règles par défaut, plus deux exceptions documentées.
+# Scan de l'historique : gitleaks git .   —   avant commit : hook pre-commit (voir .pre-commit-config.yaml)
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Mots de passe passés par variable d'environnement dans les commandes curl (compose, chart Helm, scripts) : des références, pas des valeurs"
+regexTarget = "line"
+regexes = [
+  '''-u "elastic:\$\$?\{[A-Z_]+\}"''',
+  '''-u \\"elastic:\\\$[A-Z_]+\\"''',
+]
+
+[[allowlists]]
+description = "Environnement virtuel local, jamais suivi par git"
+paths = ['''^\.venv/''']

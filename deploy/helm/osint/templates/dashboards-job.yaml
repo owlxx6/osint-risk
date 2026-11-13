@@ -1,0 +1,49 @@
+# Après l'installation ou une mise à jour : import des vues de données et des deux tableaux de bord.
+# Les index Elasticsearch, eux, sont créés par le serveur MCP à son démarrage.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "osint.fullname" . }}-dashboards
+  labels:
+    {{- include "osint.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboards
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        {{- include "osint.selector" . | nindent 8 }}
+        app.kubernetes.io/component: dashboards
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: import
+          image: {{ .Values.elasticsearch.image }}
+          command: ["sh", "/work/scripts/kibana_import.sh", "/work/kibana/dashboards.ndjson"]
+          env:
+            - name: KIBANA_URL
+              value: {{ include "osint.kibanaUrl" . }}
+            - name: ES_USER
+              value: elastic
+            - name: ES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.envSecret }}
+                  key: ES_PASSWORD
+          volumeMounts:
+            - name: dashboards
+              mountPath: /work
+      volumes:
+        - name: dashboards
+          configMap:
+            name: {{ .Values.dashboardsConfigMap }}
+            items:
+              - key: dashboards.ndjson
+                path: kibana/dashboards.ndjson
+              - key: kibana_import.sh
+                path: scripts/kibana_import.sh

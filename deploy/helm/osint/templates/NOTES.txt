@@ -1,0 +1,12 @@
+Pile OSINT déployée dans l'espace de noms {{ .Release.Namespace }}.
+
+Kibana (utilisateur elastic, mot de passe ES_PASSWORD du fichier .env) :
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "osint.fullname" . }}-kibana 5601:5601
+  http://localhost:5601/app/dashboards
+
+Le graphe d'agents tourne selon la planification « {{ .Values.agents.schedule }} » (mode {{ .Values.mode }}).
+Pour une exécution immédiate :
+  kubectl -n {{ .Release.Namespace }} create job --from=cronjob/{{ include "osint.fullname" . }}-agents run-manuel
+  kubectl -n {{ .Release.Namespace }} logs -f job/run-manuel
+
+Vérification de bout en bout : scripts/smoke.sh

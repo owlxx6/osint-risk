@@ -1,0 +1,45 @@
+# Secret et ConfigMap sont créés hors du chart, au déploiement (scripts/deploy_kind.sh) :
+#   kubectl create secret generic osint-env --from-env-file=.env
+#   kubectl create configmap osint-dashboards --from-file=kibana/dashboards.ndjson --from-file=scripts/kibana_import.sh
+# Aucun secret ne vit dans ce fichier.
+envSecret: osint-env
+dashboardsConfigMap: osint-dashboards
+
+image:
+  repository: osint-risk
+  tag: local
+  pullPolicy: IfNotPresent  # image chargée dans kind par `kind load docker-image`, jamais tirée d'un registre
+
+# live | record | replay. Sans clé Gemini, replay rejoue les enregistrements de data/replay/.
+mode: replay
+
+replay:
+  # Dossier des enregistrements sur le nœud (kind le monte depuis l'hôte). Vide : volume éphémère.
+  hostPath: /data/replay
+
+elasticsearch:
+  image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+  heap: 1g
+  storage: 2Gi
+  resources:
+    requests: {cpu: 500m, memory: 1536Mi}
+    limits: {memory: 2Gi}
+
+kibana:
+  image: docker.elastic.co/kibana/kibana:9.5.5
+  resources:
+    requests: {cpu: 250m, memory: 768Mi}
+    limits: {memory: 1536Mi}
+
+mcp:
+  replicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 512Mi}
+
+agents:
+  schedule: "*/15 * * * *"
+  suspend: false
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 512Mi}

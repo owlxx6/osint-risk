@@ -1,0 +1,40 @@
+# Le graphe d'agents tourne périodiquement. Une exécution qui échoue (serveur MCP ou Elasticsearch
+# injoignable) n'est pas relancée : le passage suivant réessaie.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "osint.fullname" . }}-agents
+  labels:
+    {{- include "osint.labels" . | nindent 4 }}
+    app.kubernetes.io/component: agents
+spec:
+  schedule: {{ .Values.agents.schedule | quote }}
+  suspend: {{ .Values.agents.suspend }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            {{- include "osint.selector" . | nindent 12 }}
+            app.kubernetes.io/component: agents
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: agents
+              image: {{ include "osint.image" . }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["osint-run"]
+              {{- include "osint.appEnv" . | nindent 14 }}
+              resources:
+                {{- toYaml .Values.agents.resources | nindent 16 }}
+              volumeMounts:
+                - name: replay
+                  mountPath: /app/data/replay
+          volumes:
+            - name: replay
+              {{- include "osint.replayVolume" . | nindent 14 }}
