@@ -105,6 +105,7 @@ async def test_index_merges_into_matching_incident() -> None:
     name, args = tools.calls[0]
     assert name == "search_reports"
     assert (args["lat"], args["lon"], args["radius_km"], args["days"]) == (31.0, -8.0, 50.0, 2)
+    assert args["around"] == indexed_report(tools)["first_seen"].replace("Z", "+00:00")
     assert indexed_report(tools)["incident_id"] == "known"
     assert update["indexed"] == ["known"]
     assert update["merged"] == ["known"]

@@ -101,7 +101,7 @@ class FakeReports:
         return IndexResult(incident_id=report.incident_id, created=True)
 
     async def search_reports(
-        self, text, lat=None, lon=None, radius_km=100.0, days=30, k=5
+        self, text, lat=None, lon=None, radius_km=100.0, days=30, k=5, around=None
     ) -> SearchResults:
         return SearchResults(hits=[])
 

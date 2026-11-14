@@ -64,6 +64,15 @@ async def test_geo_filter_keeps_only_nearby(store) -> None:
     assert [hit.incident_id for hit in results.hits] == ["b"]
 
 
+async def test_search_window_follows_the_given_date(store) -> None:
+    await store.index_report(report_at("a", "Inondations à Tétouan", 35.57, -5.37))  # 2026-10-24
+    query = dict(text="Inondations à Tétouan", lat=35.57, lon=-5.37, radius_km=50, days=2)
+    near = await store.search_reports(**query, around="2026-10-25T09:00:00+00:00")
+    far = await store.search_reports(**query, around="2026-10-30T09:00:00+00:00")
+    assert [hit.incident_id for hit in near.hits] == ["a"]
+    assert far.hits == []
+
+
 async def test_index_report_merges_into_existing_incident(store) -> None:
     first = report_at("a", "Inondations à Tétouan", 35.57, -5.37)
     second = first.model_copy(

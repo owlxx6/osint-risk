@@ -52,7 +52,8 @@ def build_report(
 async def find_match(report: IncidentReport, deps: Deps) -> str | None:
     """Identifiant d'un incident connu qui décrit le même événement, s'il y en a un.
 
-    Même type, à moins de merge_radius_km, dans la fenêtre merge_window_days, et un texte assez
+    Même type, à moins de merge_radius_km, à moins de merge_window_days de la date du rapport
+    (pas de l'heure d'exécution : un article de la veille se rapproche encore), et un texte assez
     proche (score de similarité). Sans position, la distance est invérifiable : pas de fusion.
     """
     if report.location is None:
@@ -66,6 +67,7 @@ async def find_match(report: IncidentReport, deps: Deps) -> str | None:
             "lon": report.location.lon,
             "radius_km": settings.merge_radius_km,
             "days": settings.merge_window_days,
+            "around": report.first_seen.isoformat(),
         },
     )
     candidates = [

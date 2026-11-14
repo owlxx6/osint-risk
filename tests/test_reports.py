@@ -33,6 +33,20 @@ def test_knn_query_time_window_is_not_rounded_to_the_day() -> None:
     assert query["filter"][0] == {"range": {"first_seen": {"gte": "now-2d"}}}
 
 
+def test_knn_query_centres_the_window_on_a_given_date() -> None:
+    query = knn_query(
+        [0.1], lat=None, lon=None, radius_km=50, days=2, k=5, around="2026-11-12T13:32:50+00:00"
+    )
+    assert query["filter"][0] == {
+        "range": {
+            "first_seen": {
+                "gte": "2026-11-12T13:32:50+00:00||-2d",
+                "lte": "2026-11-12T13:32:50+00:00||+2d",
+            }
+        }
+    }
+
+
 def test_merge_adds_new_sources_without_duplicates() -> None:
     existing = sample_report("a")
     usgs = SourceRef(url="https://usgs/1", source_type="usgs")

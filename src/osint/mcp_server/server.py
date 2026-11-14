@@ -81,10 +81,11 @@ def build_server(deps: ServerDeps) -> MCPServer:
         lon: float | None = None,
         radius_km: float = 100.0,
         days: int = 30,
+        around: str | None = None,
     ) -> SearchResults:
-        """Incidents déjà connus, proches par le sens de `text` et, si lat et lon sont fournis, situés à moins de radius_km kilomètres. Fenêtre : les `days` derniers jours."""
+        """Incidents déjà connus, proches par le sens de `text` et, si lat et lon sont fournis, situés à moins de radius_km kilomètres. Fenêtre : les `days` derniers jours, ou `days` jours autour de la date `around` (ISO 8601) si elle est fournie."""
         return await deps.reports.search_reports(
-            text, lat=lat, lon=lon, radius_km=radius_km, days=days
+            text, lat=lat, lon=lon, radius_km=radius_km, days=days, around=around
         )
 
     @server.tool()

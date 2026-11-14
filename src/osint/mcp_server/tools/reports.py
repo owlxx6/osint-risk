@@ -103,8 +103,16 @@ def knn_query(
     radius_km: float,
     days: int,
     k: int,
+    around: str | None = None,
 ) -> dict[str, Any]:
-    filters: list[dict[str, Any]] = [{"range": {"first_seen": {"gte": f"now-{days}d"}}}]
+    # Sans `around` : les `days` derniers jours. Avec : `days` jours de part et d'autre de cette
+    # date (ISO 8601), ce qui rend la recherche indépendante de l'heure d'exécution.
+    window = (
+        {"gte": f"{around}||-{days}d", "lte": f"{around}||+{days}d"}
+        if around
+        else {"gte": f"now-{days}d"}
+    )
+    filters: list[dict[str, Any]] = [{"range": {"first_seen": window}}]
     if lat is not None and lon is not None:
         filters.append(
             {"geo_distance": {"distance": f"{radius_km}km", "location": {"lat": lat, "lon": lon}}}
@@ -166,6 +174,7 @@ class ReportStore:
         radius_km: float = 100.0,
         days: int = 30,
         k: int = 5,
+        around: str | None = None,
     ) -> SearchResults:
         """En replay, le résultat enregistré est rejoué : la réponse ne dépend pas de l'état
         actuel de l'index, donc la conversation de l'agent Risque reste identique."""
@@ -177,12 +186,16 @@ class ReportStore:
             "days": days,
             "k": k,
         }
+        if around:  # absent sinon : les recherches de l'agent Risque gardent leur empreinte
+            payload["around"] = around
 
         async def call() -> dict[str, Any]:
             vector = await self.embedder.embed(text)
             response = await self.es.search(
                 index=self.index,
-                knn=knn_query(vector, lat=lat, lon=lon, radius_km=radius_km, days=days, k=k),
+                knn=knn_query(
+                    vector, lat=lat, lon=lon, radius_km=radius_km, days=days, k=k, around=around
+                ),
                 size=k,
                 source_excludes=["embedding"],
             )
