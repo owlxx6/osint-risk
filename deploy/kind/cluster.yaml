@@ -1,5 +1,5 @@
-# Cluster kind à un nœud. Le dossier des enregistrements de rejeu est monté depuis l'hôte,
-# pour que le mode replay fonctionne sans clé et que le mode record écrive dans le dépôt.
+# Cluster kind à un nœud. Le dossier des données rejouées (data/demo par défaut) est monté depuis
+# l'hôte : le mode replay fonctionne sans clé.
 # __REPLAY_DIR__ est remplacé par scripts/deploy_kind.sh.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4

@@ -1,0 +1,4 @@
+{
+  "text": "```json\n{\n  \"title\": \"Tempête Charles : Fortes pluies et vents violents au Maroc\",\n  \"summary_fr\": \"La tempête Charles a frappé le Maroc en provoquant de fortes précipitations, notamment plus de 100 mm à Agadir Ida-Outanane (110 mm à Immouzer), ainsi que des rafales de vent atteignant 107,4 km/h à l'aéroport de Casablanca. Ces intempéries enregistrées par la Direction générale de la météorologie (DGM) témoignent d'un épisode météorologique intense.\",\n  \"severity\": 2,\n  \"confidence\": 0.9,\n  \"justification\": \"L'événement est officiellement documenté par la Direction générale de la météorologie (DGM) avec des seuils pluviométriques et éoliens notables (110 mm de pluie, rafales à 107,4 km/h). Aucun rapport ne mentionne à ce stade de victimes ou de dégâts structurels majeurs, ce qui correspond à un niveau de gravité 2 (dégâts matériels limités ou perturbations notables).\"\n}\n```",
+  "function_calls": []
+}

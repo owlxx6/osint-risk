@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"tempete\",\n  \"location_name\": \"Casablanca\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"De fortes tempêtes et des vents violents ont endommagé le réseau national de transport d'électricité à haute tension\",\n    \"Des coupures de courant généralisées ont touché Casablanca et les zones voisines\",\n    \"L'incident a débuté le mercredi 11 novembre à 16h48\",\n    \"La panne a été confirmée par la Société régionale multiservices de Casablanca-Settat\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

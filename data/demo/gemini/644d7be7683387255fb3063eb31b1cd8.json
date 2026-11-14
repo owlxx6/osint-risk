@@ -1,0 +1,4 @@
+{
+  "text": "```json\n{\n  \"severity\": 1,\n  \"confidence\": 0.9,\n  \"title\": \"Coupure d'électricité à Casablanca suite à la tempête Charles\",\n  \"summary_fr\": \"La tempête Charles a provoqué une coupure d'électricité dans plusieurs quartiers de Casablanca mercredi en fin d'après-midi. L'Office national de l'électricité et de l'eau potable (ONEE) a rapidement procédé au rétablissement de l'alimentation dans les zones impactées.\",\n  \"justification\": \"L'incident se limite à une coupure d'électricité temporaire dans plusieurs quartiers de la ville sans mention de dégâts matériels importants, de blessés ou de victimes. L'alimentation a été rétablie par l'ONEE, ce qui correspond à un signalement sans dégâts notables durables (niveau 1).\"\n}\n```",
+  "function_calls": []
+}

@@ -1,0 +1,10 @@
+{
+  "text": "",
+  "function_calls": [
+    {
+      "name": "fetch_alerts",
+      "args": {},
+      "thought_signature": "EmAKXgFpFH0T9+5kmyt2KhIj7EJZtz2mV4E86JGBTJ3T5DpI1bDq3OAaE0Z3T9F1ozEEmZsUVdRQZwsx2rYe9jc3f6KZoKUctXhcPXsuI7eQMO/QLsMD8Q5BDGa+Q6uWbfE="
+    }
+  ]
+}

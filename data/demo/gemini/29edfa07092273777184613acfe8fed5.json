@@ -1,0 +1,4 @@
+{
+  "text": "```json\n{\n  \"severity\": 4,\n  \"confidence\": 0.8,\n  \"title\": \"Tempête Charles : victimes et dégâts à Casablanca\",\n  \"summary_fr\": \"La tempête Charles a frappé plusieurs régions du Maroc avec de fortes pluies, des orages et des vents violents, entraînant des perturbations majeures des transports et des réseaux. À Casablanca, l'effondrement d'un mur d'école a causé un décès et un blessé grave.\",\n  \"justification\": \"Le niveau 4 est retenu en raison de la perte de vie humaine (un mort et un blessé grave suite à l'effondrement d'un mur) ainsi que des perturbations importantes (coupures de courant, routes et liaisons maritimes interrompues, suspension d'activités scolaires) provoquées par l'intempérie.\"\n}\n```",
+  "function_calls": []
+}

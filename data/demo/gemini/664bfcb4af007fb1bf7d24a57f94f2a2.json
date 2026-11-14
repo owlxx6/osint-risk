@@ -1,0 +1,16 @@
+{
+  "text": "",
+  "function_calls": [
+    {
+      "name": "fetch_alerts",
+      "args": {},
+      "thought_signature": "EmAKXgFpFH0TE2KAIUmHNZ5ejj7spFD9BSc1hMp+/mZCrO5d8CIXM2mBCYpeep2t83y7F0rWjf6A+HA3fv8GW3albGXA0p2uUjqAEYCMxCPh2g57lD2CmFdivuZipa4yDx4="
+    },
+    {
+      "name": "search_reports",
+      "args": {
+        "text": "Storm Charles Agadir Casablanca vent pluie"
+      }
+    }
+  ]
+}

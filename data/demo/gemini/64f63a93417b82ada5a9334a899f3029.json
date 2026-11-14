@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"severity\": 2,\n  \"confidence\": 0.8,\n  \"title\": \"Intempéries au Maroc : suspension des cours dans plusieurs provinces\",\n  \"summary_fr\": \"De fortes intempéries ont entraîné la suspension des cours scolaires depuis mercredi dans plusieurs provinces du Maroc. Les activités éducatives ne reprendront pas avant vendredi dans les régions touchées.\",\n  \"justification\": \"Le niveau 2 est attribué car les intempéries ont provoqué des perturbations préventives importantes, notamment la fermeture des écoles sur plusieurs jours, sans qu'aucun dégât corporel ou dommage matériel majeur ne soit signalé pour l'instant.\"\n}",
+  "function_calls": []
+}

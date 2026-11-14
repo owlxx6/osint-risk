@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"inondation\",\n  \"location_name\": \"Maroc\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"Suspension des cours scolaires dans plusieurs provinces en raison des intempéries\",\n    \"Les cours ont été suspendus dès mercredi et ne reprendront pas avant vendredi\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

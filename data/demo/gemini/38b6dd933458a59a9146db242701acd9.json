@@ -1,0 +1,16 @@
+{
+  "text": "",
+  "function_calls": [
+    {
+      "name": "fetch_alerts",
+      "args": {},
+      "thought_signature": "EmAKXgFpFH0TUDHnrQRR5tGZXuZB6iAlrUdDj70CZUMouWS+xXRb6z5u6auPPXurL0SOJhhkkxdrQfZWuc0yrsec7lHkq0razCfgGpBQ8/1RaCmpFVKQW+AOVrgeOtP6tag="
+    },
+    {
+      "name": "search_reports",
+      "args": {
+        "text": "Storm Charles Casablanca Maroc"
+      }
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 # Depuis la racine :
 #   docker compose --env-file .env -f docker/docker-compose.yml up -d --wait    # ES, Kibana, MCP, dashboards
 #   docker compose --env-file .env -f docker/docker-compose.yml run --rm agents  # une exécution du pipeline
-# Sans clé Gemini, laisser OSINT_MODE=replay : les enregistrements de data/replay/ sont rejoués.
+# Sans clé Gemini, laisser OSINT_MODE=replay : les données publiées de data/demo/ sont rejouées.
+# REPLAY_HOST_DIR choisit le dossier monté : data/demo (défaut) ou un dossier sous data/replay/
+# pour enregistrer (voir `make record`).
 include:
   - docker-compose.dev.yml
 
@@ -13,6 +15,8 @@ x-osint-env: &osint-env
   GEMINI_EMBED_MODEL: ${GEMINI_EMBED_MODEL:-gemini-embedding-001}
   EMBED_DIM: ${EMBED_DIM:-768}
   GEMINI_RPM: ${GEMINI_RPM:-10}
+  # Pas d'image de presse envoyée à Gemini : les enregistrements restent publiables.
+  FUSION_IMAGES: ${FUSION_IMAGES:-false}
   ES_URL: http://elasticsearch:9200
   ES_USER: ${ES_USER:-elastic}
   ES_PASSWORD: ${ES_PASSWORD:?ES_PASSWORD manquant dans .env}
@@ -35,7 +39,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - ../data/replay:/app/data/replay
+      - ../${REPLAY_HOST_DIR:-data/demo}:/app/data/replay
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -59,7 +63,7 @@ services:
       <<: *osint-env
       MCP_URL: http://mcp:8000/mcp
     volumes:
-      - ../data/replay:/app/data/replay
+      - ../${REPLAY_HOST_DIR:-data/demo}:/app/data/replay
     depends_on:
       mcp:
         condition: service_healthy

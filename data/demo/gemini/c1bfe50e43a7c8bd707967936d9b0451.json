@@ -1,0 +1,4 @@
+{
+  "text": "```json\n{\n  \"gravity\": 1,\n  \"confidence\": 0.8,\n  \"title\": \"Risque d'inondations éclairs dans le sud-est du Maroc\",\n  \"summary_fr\": \"De fortes pluies et des orages menacent les provinces du sud-est du Maroc, notamment la région de Zagora. Les autorités locales et les services de la commune rurale de Tagounite ont maintenu des mesures préventives pour parer à d'éventuelles crues soudaines.\",\n  \"justification\": \"L'article fait état de mesures préventives et de préparatifs d'urgence face à une menace météo, sans qu'aucun dégât matériel ou corporel n'ait été signalé à ce stade.\"\n}\n```",
+  "function_calls": []
+}

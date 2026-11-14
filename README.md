@@ -51,8 +51,27 @@ Chaque exécution écrit aussi une ligne dans l'index `pipeline_runs` : volumes 
 | `record` | oui | oui | comme `live`, et enregistre sources et réponses Gemini dans `data/replay/` |
 | `replay` | non | non | rejoue les enregistrements : démo et tests reproductibles |
 
-Le rejeu est déterministe : la même exécution en `record` (32 appels Gemini, 10 minutes avec le
-palier gratuit) et en `replay` (0 appel, 6 secondes) produit les mêmes incidents, champ pour champ.
+Le rejeu est déterministe : la même exécution en `record` (29 appels Gemini, un peu plus de
+3 minutes avec le palier gratuit) et en `replay` (0 appel, 6 secondes) produit les mêmes incidents,
+champ pour champ. Dans les données de démo, 6 articles sur la tempête Charles (novembre 2026)
+donnent 4 incidents : trois articles, en français et en anglais, décrivent les mêmes coupures
+d'électricité à Casablanca et sont fusionnés.
+
+### Données de démo publiées
+
+`data/demo/` contient un enregistrement réel, réduit pour être publiable par
+[scripts/publish_demo.py](scripts/publish_demo.py) :
+
+- réponses Gemini, embeddings, recherches et données officielles (USGS, GDACS) gardées telles quelles ;
+- flux de presse réduits au titre, au lien, à la date et au chapô fourni par le flux, sans le corps
+  des articles ;
+- aucune image de presse : la démo tourne avec `FUSION_IMAGES=false`, et l'agent Fusion ne lit que
+  le texte. Avec `FUSION_IMAGES=true` dans `.env` (usage privé), il analyse aussi l'image principale
+  de l'article.
+
+Le script vérifie que chaque flux réduit redonne exactement les mêmes articles, sans quoi le rejeu
+ne retrouverait plus les réponses enregistrées. Les enregistrements bruts (`data/replay/`) ne sont
+jamais publiés.
 
 ## Démarrer
 
@@ -72,7 +91,9 @@ Sans `make` : les commandes complètes sont en tête de [docker/docker-compose.y
 ### Avec une clé Gemini
 
 Créer une clé gratuite sur [Google AI Studio](https://aistudio.google.com/apikey), la coller dans
-`.env`, puis `make record`. Le palier gratuit limite à 10 requêtes par minute (`GEMINI_RPM`).
+`.env`, puis `make record` (enregistrement dans `data/replay/<date>`) et `make publish` (nouvelle
+version de `data/demo/`). Un enregistrement réutilise les réponses déjà présentes dans son dossier :
+on peut l'amorcer avec les flux archivés d'un jour riche en événements et ne demander que le reste à Gemini. Le palier gratuit limite à 10 requêtes par minute (`GEMINI_RPM`).
 
 ## Kubernetes local
 
@@ -116,10 +137,19 @@ kibana/         tableaux de bord exportés (.ndjson)
 scripts/        import Kibana, déploiement kind, test de fumée
 ```
 
+## Sources et crédits
+
+Séismes : [USGS](https://earthquake.usgs.gov/) (domaine public). Alertes : [GDACS](https://www.gdacs.org/)
+(Commission européenne, Nations unies). Géocodage : [Nominatim](https://nominatim.org/), données
+© contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Presse : flux RSS
+publics de Hespress, Yabiladi et TSA Algérie ; seuls les titres, liens et chapôs fournis par ces flux
+sont repris dans les données de démo.
+
 ## Limites connues
 
-- Les sources sont peu nombreuses (trois flux de presse, USGS, GDACS) : certains jours ne
-  produisent aucun incident dans la zone surveillée.
+- Les sources sont peu nombreuses (quatre flux de presse, USGS, GDACS) : certains jours ne
+  produisent aucun incident dans la zone surveillée. Plusieurs sites d'information marocains
+  bloquent les lecteurs automatiques de leurs flux.
 - Le seuil de fusion d'incidents (`merge_min_score`) est une valeur de départ, à calibrer sur plus
   de données.
 - La zone surveillée est une boîte géographique (`REGION_BBOX`) qui déborde sur le sud de l'Espagne.

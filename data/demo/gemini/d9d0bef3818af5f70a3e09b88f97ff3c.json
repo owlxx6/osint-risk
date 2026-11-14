@@ -1,0 +1,4 @@
+{
+  "text": "```json\n{\n  \"gravity\": 2,\n  \"confidence\": 0.85,\n  \"title\": \"Coupures d'électricité généralisées à Casablanca suite à une tempête\",\n  \"summary_fr\": \"De fortes tempêtes et des vents violents ont endommagé le réseau de transport d'électricité à haute tension au Maroc, entraînant d'importantes coupures de courant à Casablanca et dans les environs. La panne, confirmée par la Société régionale multiservices (SRM), a débuté le mercredi 11 novembre en fin d'après-midi.\",\n  \"justification\": \"L'incident a provoqué des coupures de courant généralisées et des dommages au réseau de transport d'électricité confirmés par l'opérateur officiel (SRM), mais aucun dégât matériel lourd sur les habitations ni aucune victime n'ont été signalés, ce qui correspond à un niveau de gravité de 2 (dégâts matériels limités / perturbations de services essentiels).\"\n}\n```",
+  "function_calls": []
+}

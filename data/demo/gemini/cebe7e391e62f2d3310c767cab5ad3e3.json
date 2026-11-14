@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"severity\": 2,\n  \"confidence\": 0.9,\n  \"title\": \"Coupures d'électricité généralisées à Casablanca suite à une tempête\",\n  \"summary_fr\": \"De fortes tempêtes et des vents violents ont endommagé le réseau de transport d'électricité à haute tension au Maroc. Cet incident a provoqué d'importantes coupures de courant à Casablanca et dans les environs, confirmées par la Société régionale multiservices.\",\n  \"justification\": \"Le niveau 2 a été attribué car l'aléa a causé des dégâts matériels sur le réseau électrique et des perturbations importantes (coupures généralisées), mais aucun blessé ni victime n'a été signalé. La source officielle de l'entreprise régionale de services renforce la confiance à 0.9.\"\n}",
+  "function_calls": []
+}

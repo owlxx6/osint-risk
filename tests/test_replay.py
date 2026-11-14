@@ -22,6 +22,21 @@ async def test_record_then_replay(tmp_path) -> None:
     assert calls == 1
 
 
+async def test_record_reuses_an_existing_recording(tmp_path) -> None:
+    calls = 0
+
+    async def call() -> dict:
+        nonlocal calls
+        calls += 1
+        return {"value": calls}
+
+    store = ReplayStore(tmp_path, Mode.RECORD)
+    first = await store.through("ns", {"q": 1}, call)
+    second = await store.through("ns", {"q": 1}, call)
+    assert first == second == {"value": 1}
+    assert calls == 1
+
+
 async def test_live_does_not_write(tmp_path) -> None:
     async def call() -> dict:
         return {"v": 1}

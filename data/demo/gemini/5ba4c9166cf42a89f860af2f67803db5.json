@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"tempete\",\n  \"location_name\": \"Agadir et Casablanca\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"La tempête Charles a provoqué de fortes pluies et des vents violents au Maroc\",\n    \"Plus de 100 mm de précipitations ont été enregistrés dans la région d'Agadir Ida-Outanane\",\n    \"Immouzer Ida-Outanane a enregistré 110 mm de rainfall\",\n    \"Des rafales de vent ont atteint 107,4 km/h à l'aéroport de Casablanca\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

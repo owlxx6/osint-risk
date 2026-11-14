@@ -29,7 +29,7 @@ def item_prompt(item: RawItem) -> str:
 
 
 async def _image_part(item: RawItem, deps: Deps, errors: list[str]) -> Part | None:
-    if not item.image_url:
+    if not item.image_url or not deps.settings.fusion_images:
         return None
     try:
         image = await deps.tools.call("fetch_image", {"url": item.image_url})

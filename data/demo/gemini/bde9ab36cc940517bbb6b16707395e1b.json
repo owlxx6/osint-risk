@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"inondation\",\n  \"location_name\": \"Zagora\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"Heavy rainfall and thunderstorms threaten southeastern provinces of Morocco\",\n    \"Authorities are preparing emergency measures to protect residents from possible flash floods\",\n    \"Officials in the rural commune of Tagounite in Zagora province kept preventive measures in place\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

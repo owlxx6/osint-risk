@@ -7,7 +7,7 @@ def test_defaults_without_env_file(monkeypatch) -> None:
     settings = Settings(_env_file=None)
     assert settings.osint_mode is Mode.REPLAY
     assert settings.bbox == (-18.0, 19.0, 12.0, 38.0)
-    assert len(settings.feed_urls) == 3
+    assert len(settings.feed_urls) == 4
 
 
 def test_env_overrides(monkeypatch) -> None:

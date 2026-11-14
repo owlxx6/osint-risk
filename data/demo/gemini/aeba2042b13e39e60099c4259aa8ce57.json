@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"tempete\",\n  \"location_name\": \"Casablanca\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"La tempête Charles a provoqué de fortes pluies, des orages et des vents violents au Maroc le mercredi\",\n    \"Les perturbations ont affecté l'électricité, la circulation routière, les services de ferry et les horaires scolaires\",\n    \"Un mur d'école s'est effondré à Casablanca\",\n    \"L'effondrement a causé un mort et un blessé grave\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

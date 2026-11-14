@@ -10,12 +10,15 @@ image:
   tag: local
   pullPolicy: IfNotPresent  # image chargée dans kind par `kind load docker-image`, jamais tirée d'un registre
 
-# live | record | replay. Sans clé Gemini, replay rejoue les enregistrements de data/replay/.
+# live | record | replay. Sans clé Gemini, replay rejoue les données publiées (data/demo/).
 mode: replay
 
 replay:
   # Dossier des enregistrements sur le nœud (kind le monte depuis l'hôte). Vide : volume éphémère.
   hostPath: /data/replay
+
+# Faux : l'agent Fusion n'envoie pas les images de presse à Gemini (données de démo publiables).
+fusionImages: false
 
 elasticsearch:
   image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5

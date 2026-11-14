@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"title\": \"Intempéries et suspension des cours au Maroc\",\n  \"summary_fr\": \"De fortes intempéries ont entraîné la suspension des cours scolaires dans plusieurs provinces du Maroc à partir du mercredi 11 jusqu'au vendredi 13 novembre 2026. Cette mesure préventive vise à assurer la sécurité des élèves face aux risques liés aux intempéries.\",\n  \"gravity\": 2,\n  \"confidence\": 0.8,\n  \"justification\": \"La suspension prolongée des cours dans plusieurs provinces témoigne de conditions météorologiques perturbées et de risques avérés, mais les informations disponibles ne font état que de mesures préventives sans mentionner de dégâts matériels majeurs ou de victimes, justifiant un niveau 2.\"\n}",
+  "function_calls": []
+}

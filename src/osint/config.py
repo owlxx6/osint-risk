@@ -17,7 +17,8 @@ class Mode(StrEnum):
 DEFAULT_FEEDS = (
     "https://fr.hespress.com/feed,"
     "https://en.hespress.com/feed,"
-    "https://www.yabiladi.com/rss/news.xml"
+    "https://www.yabiladi.com/rss/news.xml,"
+    "https://www.tsa-algerie.com/feed/"
 )
 
 
@@ -48,6 +49,9 @@ class Settings(BaseSettings):
     nominatim_user_agent: str = "osint-risk-demo/0.1"
     replay_dir: Path = Path("data/replay")
     max_items_per_run: int = 20
+    # Faux : l'agent Fusion n'envoie que le texte. Sert aux données de démo publiées, qui ne
+    # contiennent aucune image de presse (droits d'auteur).
+    fusion_images: bool = True
 
     # Fusion d'incidents : même événement = même type, à moins de merge_radius_km, dans les
     # merge_window_days derniers jours, et un score de similarité d'au moins merge_min_score

@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"relevant\": true,\n  \"event_type\": \"tempete\",\n  \"location_name\": \"Casablanca\",\n  \"country\": \"Maroc\",\n  \"facts\": [\n    \"La tempête Charles sévit dans plusieurs régions de la côte atlantique nord\",\n    \"Une coupure d'électricité a eu lieu mercredi à 16h55\",\n    \"Plusieurs quartiers de Casablanca ont été impactés dont Centre-ville, Mâarif, El Fida, Ain Chock, Ben M’sick, Sbata, Sidi Othmane et Hay Hassani\",\n    \"L'ONEE a rétabli l'alimentation électrique des zones impactées\"\n  ],\n  \"image_used\": false\n}",
+  "function_calls": []
+}

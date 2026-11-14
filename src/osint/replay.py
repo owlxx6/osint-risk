@@ -1,7 +1,9 @@
 """Enregistrement et rejeu : une réponse est rangée sous l'empreinte du contenu de sa requête.
 
 replay : lit l'enregistrement, n'appelle jamais le réseau.
-record : appelle, puis enregistre.
+record : appelle, puis enregistre ; une requête déjà enregistrée est relue, pas rappelée.
+         On peut donc amorcer un dossier avec des réponses archivées (par exemple les flux
+         d'un jour riche en événements) et n'enregistrer que ce qui manque.
 live   : appelle seulement.
 """
 
@@ -47,7 +49,9 @@ class ReplayStore:
     ) -> Any:
         """`call` doit renvoyer une valeur sérialisable en JSON."""
         key = request_key(payload)
-        if self.mode is Mode.REPLAY:
+        if self.mode is Mode.REPLAY or (
+            self.mode is Mode.RECORD and self._path(namespace, key).exists()
+        ):
             return self.load(namespace, key)
         value = await call()
         if self.mode is Mode.RECORD:

@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"severity\": 2,\n  \"confidence\": 0.8,\n  \"title\": \"Tempete Charles au Maroc : fortes pluies et vents violents\",\n  \"summary_fr\": \"La tempête Charles a frappé le Maroc, entraînant des cumuls de pluie dépassant 100 mm dans la région d'Agadir et des rafales de vent atteignant 107,4 km/h à Casablanca. Les services météorologiques ont enregistré d'importantes précipitations sur une courte période.\",\n  \"justification\": \"Le niveau de gravité est fixé à 2 car les cumuls de pluie et les vents violents sont notables mais aucun dégât matériel d'envergure, blessé ou victime n'est rapporté dans les faits disponibles.\"\n}",
+  "function_calls": []
+}

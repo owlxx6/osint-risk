@@ -1,0 +1,4 @@
+{
+  "text": "{\n  \"severity\": 1,\n  \"confidence\": 0.8,\n  \"title\": \"Préparatifs face au risque de crues éclair dans le sud-est du Maroc\",\n  \"summary_fr\": \"Des pluies torrentielles et des orages menacent les provinces du sud-est du Maroc, incitant les autorités locales à maintenir des mesures préventives. Aucun dégât majeur n'a été signalé pour le moment, les actions menées étant purement préventives.\",\n  \"justification\": \"Le niveau est fixé à 1 car il s'agit d'une alerte et de mesures préventives prises par les autorités sans qu'aucun dégât matériel ou victime ne soit rapporté.\"\n}",
+  "function_calls": []
+}

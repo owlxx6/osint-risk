@@ -1,8 +1,8 @@
 # Secrets locaux, jamais publiés
 .env
 
-# Enregistrements de rejeu : publication décidée au sous-projet 6
-# (droits sur les textes et images de presse à vérifier avant de les rendre publics)
+# Enregistrements bruts (articles complets, images de presse) : jamais publiés.
+# La version publiable est dans data/demo/, produite par scripts/publish_demo.py.
 data/replay/
 
 # Python

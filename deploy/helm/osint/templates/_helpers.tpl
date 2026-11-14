@@ -45,6 +45,8 @@ envFrom:
 env:
   - name: OSINT_MODE
     value: {{ .Values.mode | quote }}
+  - name: FUSION_IMAGES
+    value: {{ .Values.fusionImages | quote }}
   - name: ES_URL
     value: {{ include "osint.esUrl" . }}
   - name: MCP_URL

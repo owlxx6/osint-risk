@@ -15,7 +15,9 @@ release=osint
   exit 1
 }
 
-replay_dir="$here/data/replay"
+# Données rejouées : data/demo (publiées) par défaut, ou REPLAY_HOST_DIR=data/replay/<date>.
+# Le montage est fixé à la création du cluster : en changer impose `make undeploy` puis `make deploy`.
+replay_dir="$here/${REPLAY_HOST_DIR:-data/demo}"
 mkdir -p "$replay_dir"
 # Sous Git Bash (Windows), Docker attend un chemin Windows pour le montage.
 if command -v cygpath >/dev/null 2>&1; then

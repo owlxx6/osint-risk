@@ -3,7 +3,7 @@ SHELL := /bin/sh
 COMPOSE := docker compose --env-file .env -f docker/docker-compose.yml
 KIBANA_URL ?= http://localhost:5601/app/dashboards
 
-.PHONY: help setup test lint build up down run deploy smoke demo record replay undeploy
+.PHONY: help setup test lint build up down run deploy smoke demo record publish replay undeploy
 
 help: ## Liste des cibles
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort
@@ -45,11 +45,17 @@ demo: ## Démo : une exécution en mode replay sur kind, puis Kibana
 	kubectl -n osint logs job/demo | grep run_finished
 	@echo "Kibana : kubectl -n osint port-forward svc/osint-kibana 5601:5601  puis  $(KIBANA_URL)"
 
-record: ## Enregistrer une exécution avec la vraie clé Gemini (compose)
-	OSINT_MODE=record $(COMPOSE) up -d --wait mcp
-	OSINT_MODE=record $(COMPOSE) run --rm agents
+RECORD_DIR ?= data/replay/$(shell date +%Y-%m-%d)
 
-replay: ## Rejouer sans clé ni réseau (compose)
+record: ## Enregistrer une exécution avec la vraie clé Gemini (compose), dans RECORD_DIR
+	mkdir -p $(RECORD_DIR)
+	REPLAY_HOST_DIR=$(RECORD_DIR) OSINT_MODE=record $(COMPOSE) up -d --wait mcp
+	REPLAY_HOST_DIR=$(RECORD_DIR) OSINT_MODE=record $(COMPOSE) run --rm agents
+
+publish: ## Réduire RECORD_DIR en données publiables dans data/demo (sans corps d'articles ni images)
+	uv run python scripts/publish_demo.py --source $(RECORD_DIR) --target data/demo
+
+replay: ## Rejouer data/demo sans clé ni réseau (compose)
 	OSINT_MODE=replay $(COMPOSE) up -d --wait mcp
 	OSINT_MODE=replay $(COMPOSE) run --rm agents
 

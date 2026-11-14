@@ -1,0 +1,13 @@
+{
+  "hits": [
+    {
+      "incident_id": "4a709b076726935b",
+      "event_type": "tempete",
+      "severity": 1,
+      "title": "Coupures d'électricité à Casablanca suite à la tempête Charles",
+      "location_name": "Casablanca",
+      "first_seen": "2026-11-12T08:21:16Z",
+      "score": 0.96757627
+    }
+  ]
+}

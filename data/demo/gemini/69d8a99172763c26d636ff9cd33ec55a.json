@@ -1,0 +1,16 @@
+{
+  "text": "",
+  "function_calls": [
+    {
+      "name": "fetch_alerts",
+      "args": {},
+      "thought_signature": "EmAKXgFpFH0T5Kq+sVxicaWeyMYzZP8RQMNqNPYUIHNTDAoVUqpPpwZejndk/g+UsnDFXFnjohvwvq/PmkUDI4IWGmIdRzvLdnkP4TsqnUai3lQ5E8TplbXPgU9bEeO/MBI="
+    },
+    {
+      "name": "search_reports",
+      "args": {
+        "text": "Zagora flash floods Maroc"
+      }
+    }
+  ]
+}
